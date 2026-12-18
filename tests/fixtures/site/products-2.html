@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Demo Shop - Products (page 2)</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; }
+    header, footer { background: #eee; padding: 12px 24px; }
+    nav a { margin-right: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 24px; }
+    .product-card { border: 1px solid #ccc; padding: 12px; min-height: 260px; }
+    .product-card img { width: 120px; height: 80px; object-fit: cover; background: #ddd; display: block; }
+    .price { color: green; font-weight: bold; }
+    .old-price { text-decoration: line-through; color: #999; }
+    .pagination { padding: 16px 24px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Demo Shop</h1>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/products.html">Products</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>All products</h2>
+    <div id="product-grid" class="grid"></div>
+  </main>
+
+  <nav class="pagination" aria-label="Pagination">
+    <a class="page-link" href="products.html">Previous</a>
+    <a class="page-link" href="products.html">1</a>
+    <span class="page-link current">2</span>
+    <span class="page-link next disabled" aria-disabled="true">Next</span>
+  </nav>
+
+  <footer>
+    <p>Demo Shop footer. <a href="/privacy.html">Privacy</a> <a href="/terms.html">Terms</a></p>
+  </footer>
+
+  <script>
+    const products = [
+      {id: 7, title: "Smart LED Desk Lamp", price: "$54.00", old: "", desc: "Dimmable desk lamp with wireless charging base and timer.", rating: "4.2", img: "https://example.com/images/lamp.jpg", date: "2025-12-28"},
+      {id: 8, title: "Bluetooth Speaker Waterproof", price: "$45.99", old: "$59.99", desc: "Compact speaker with deep bass and 12-hour playtime.", rating: "4.6", img: "https://example.com/images/speaker.jpg", date: "2025-12-22"},
+      {id: 9, title: "Laptop Stand Aluminum", price: "$32.50", old: "", desc: "Adjustable stand that improves posture and laptop cooling.", rating: "4.5", img: "https://example.com/images/stand.jpg", date: "2025-12-19"},
+      {id: 10, title: "Webcam 1080p with Microphone", price: "$59.00", old: "$69.00", desc: "Full HD webcam with autofocus for meetings and streaming.", rating: "4.1", img: "https://example.com/images/webcam.jpg", date: "2025-12-15"},
+      {id: 11, title: "Cable Organizer Kit", price: "$14.99", old: "", desc: "Reusable straps and clips for a tidy desk setup.", rating: "4.4", img: "https://example.com/images/organizer.jpg", date: "2025-12-11"}
+    ];
+    setTimeout(() => {
+      document.getElementById("product-grid").innerHTML = products.map(p => `
+        <article class="product-card">
+          <a class="product-link" href="/product/${p.id}">
+            <img data-src="${p.img}" alt="${p.title}" width="120" height="80">
+          </a>
+          <h3 class="product-title"><a href="/product/${p.id}">${p.title}</a></h3>
+          <p class="description">${p.desc}</p>
+          <div class="product-meta">
+            <span class="price">${p.price}</span>
+            ${p.old ? `<span class="old-price">${p.old}</span>` : ""}
+          </div>
+          <div class="rating" aria-label="Rated ${p.rating} out of 5">${p.rating}</div>
+          <time class="date" datetime="${p.date}">${p.date}</time>
+          <a class="details-link" href="/product/${p.id}">View details</a>
+        </article>`).join("");
+    }, 120);
+  </script>
+</body>
+</html>

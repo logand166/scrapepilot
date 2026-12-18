@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scrapepilot"
+version = "0.1.0"
+description = "A friendly, smart web scraping CLI for Windows."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+authors = [{ name = "logand166" }]
+dependencies = [
+    "typer>=0.12,<1.0",
+    "rich>=13.7,<15",
+    "questionary>=2.0,<3",
+    "playwright>=1.45,<2",
+    "pydantic>=2.7,<3",
+    "SQLAlchemy>=2.0,<3",
+    "psycopg[binary]>=3.1,<4",
+    "PyMySQL>=1.1,<2",
+    "cryptography>=42",
+    "keyring>=25,<26",
+    "platformdirs>=4.2,<5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2,<9",
+    "ruff>=0.5,<1",
+]
+
+[project.scripts]
+scrapepilot = "scrapepilot.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/logand166/scrapepilot"
+Repository = "https://github.com/logand166/scrapepilot"
+Issues = "https://github.com/logand166/scrapepilot/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+scrapepilot = ["engine/*.js"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
