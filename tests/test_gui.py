@@ -23,6 +23,7 @@ from scrapepilot.gui.pages.connections_page import ConnectionDialog, Connections
 from scrapepilot.gui.pages.recipes_page import RecipesPage
 from scrapepilot.gui.pages.wizard_page import WizardPage
 from scrapepilot.gui.theme import build_stylesheet
+from scrapepilot.gui.widgets import app_icon, app_pixmap
 from scrapepilot.models import (
     CandidateGroup,
     Destination,
@@ -221,6 +222,10 @@ def fill_connection_dialog(dialog: ConnectionDialog, **overrides: str) -> None:
 def test_theme_and_icons(qapp: QApplication) -> None:
     assert not icon("plus", "#FFFFFF", 16).isNull()
     assert not render_icon_pixmap("search", "#000000", 16).isNull()
+    pixmap = app_pixmap(64)
+    assert not pixmap.isNull()
+    assert (pixmap.width(), pixmap.height()) == (64, 64)
+    assert not app_icon().isNull()
     sheet = build_stylesheet("C:/check.svg")
     assert "url(C:/check.svg)" in sheet
     assert "__CHECK_ICON__" not in sheet

@@ -166,29 +166,34 @@ class LogoMark(QWidget):
         painter.end()
 
 
+def app_pixmap(size: int) -> QPixmap:
+    """Paint the ScrapePilot logo tile at an exact pixel size."""
+    pixmap = QPixmap(size, size)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    rect = QRectF(1.0, 1.0, size - 2.0, size - 2.0)
+    gradient = QLinearGradient(0.0, 0.0, float(size), float(size))
+    gradient.setColorAt(0.0, QColor("#6366F1"))
+    gradient.setColorAt(1.0, QColor("#4338CA"))
+    path = QPainterPath()
+    path.addRoundedRect(rect, size * 0.24, size * 0.24)
+    painter.fillPath(path, QBrush(gradient))
+    font = QFont("Segoe UI")
+    font.setPixelSize(int(size * 0.5))
+    font.setBold(True)
+    painter.setFont(font)
+    painter.setPen(QColor("#FFFFFF"))
+    painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "S")
+    painter.end()
+    return pixmap
+
+
 def app_icon() -> QIcon:
-    """Build the application/window icon, including a lightweight simulated "pilot" dot."""
+    """Build the application/window icon from the gradient logo tile."""
     result = QIcon()
     for size in (32, 64, 256):
-        pixmap = QPixmap(size, size)
-        pixmap.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(pixmap)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        rect = QRectF(1.0, 1.0, size - 2.0, size - 2.0)
-        gradient = QLinearGradient(0.0, 0.0, float(size), float(size))
-        gradient.setColorAt(0.0, QColor("#6366F1"))
-        gradient.setColorAt(1.0, QColor("#4338CA"))
-        path = QPainterPath()
-        path.addRoundedRect(rect, size * 0.24, size * 0.24)
-        painter.fillPath(path, QBrush(gradient))
-        font = QFont("Segoe UI")
-        font.setPixelSize(int(size * 0.5))
-        font.setBold(True)
-        painter.setFont(font)
-        painter.setPen(QColor("#FFFFFF"))
-        painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "S")
-        painter.end()
-        result.addPixmap(pixmap)
+        result.addPixmap(app_pixmap(size))
     return result
 
 

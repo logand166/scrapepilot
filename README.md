@@ -19,6 +19,7 @@ ScrapePilot is a working demo (version 0.1.0) built with Python 3.12, Playwright
   - [Creating a scrape](#creating-a-scrape)
   - [Recipes, data, and exports](#recipes-data-and-exports)
   - [Connections and help](#connections-and-help)
+  - [Building a standalone EXE](#building-a-standalone-exe)
 - [Usage](#usage)
   - [The new wizard](#the-new-wizard)
   - [Running a recipe again](#running-a-recipe-again)
@@ -149,6 +150,16 @@ The slim status bar at the bottom shows what is happening right now and reminds 
 - **Add connection** opens a dialog with name, type (PostgreSQL or MySQL), host, port (defaults 5432/3306), database, user, password with a show/hide button, and SSL mode for PostgreSQL. Fields are validated locally, then the server is tested in the background before the connection and password are saved. **Edit** keeps the connection name fixed so existing recipes keep working.
 - The connections table shows each server, user, and whether its password is `saved`, `missing`, or `unknown` - never the password itself.
 - **Help & safety** explains the intended use (public listing pages), the deliberate limits (no login-protected pages, CAPTCHA/anti-bot bypass, infinite scroll, detail-page crawling, scheduling, or AI extraction), recipe tips, storage locations, and app version.
+
+### Building a standalone EXE
+
+To build a single-file `dist\ScrapePilot.exe` that runs without Python installed:
+
+```bat
+build_exe.cmd
+```
+
+The build script installs PyInstaller and Pillow into `.venv` if needed, renders the multi-size application icon from the app's own logo tile (`packaging\scrapepilot.ico`), and compiles `packaging\ScrapePilot.spec`. The EXE bundles Python, PySide6, Playwright's driver, SQLAlchemy, and the database drivers; it uses Microsoft Edge on the target PC and stores data in `%LOCALAPPDATA%\ScrapePilot` just like the source version. Build folders (`dist\`, `build\`) are git-ignored, and the launcher exposes a diagnostic `--self-test <url> <output.json>` mode that analyzes a page, runs a sample recipe, and writes a JSON summary without opening a window.
 
 ## Usage
 
@@ -405,6 +416,7 @@ Tips for good results:
 - Automated test suite: **118 tests passing** (`pytest`), covering analyzer/extractor, robots parser, URL canonicalization, prompt parsing, recipes, storage/upsert/append/exports, connections/keyring, CLI, browser-backed runner tests against the local fixture site, and offscreen Qt GUI tests (window navigation, wizard analysis/run flow, recipes preview/export/run/delete, connection dialog validation and edit flows, connections page, theme/icons, and GUI service helpers).
 - Linting and formatting: `ruff check src tests` and `ruff format --check src tests` pass.
 - GUI end-to-end check: the visual wizard analyzed the local fixture site through Edge, saved a recipe, scraped 6 rows into SQLite, displayed them in the Data tab, and exported them; the packaged `scrapepilot_gui.cmd` launcher was smoke-tested as well.
+- Standalone EXE check: `build_exe.cmd` produced `dist\ScrapePilot.exe` and its `--self-test` mode analyzed the fixture site, scraped 6 rows into SQLite, read them back, and exported CSV successfully from the frozen bundle.
 - Live end-to-end checks were run against `books.toscrape.com` (multiple pages, reruns, CSV/JSON export) and the Amazon Egypt search results URL described above.
 - Not exercised live in this environment: real PostgreSQL and MySQL servers (unit tests and URL/DDL construction only).
 
@@ -463,6 +475,8 @@ src/scrapepilot/
     widgets.py      shared cards, banners, progress, worker thread
     theme.py        palette and Qt style sheet
     icons.py        inline SVG icon set
+packaging/          PyInstaller spec, launcher, icon generator, version resource
+build_exe.cmd       builds the standalone dist\ScrapePilot.exe
 tests/              pytest suite, local fixture website, offscreen GUI tests
 ```
 
