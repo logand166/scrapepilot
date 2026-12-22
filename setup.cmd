@@ -36,7 +36,8 @@ if errorlevel 1 (
 
 echo.
 echo ScrapePilot is ready.
-echo   scrapepilot.cmd --help
+echo   scrapepilot_gui.cmd              (opens the desktop app)
+echo   scrapepilot.cmd --help           (command line tool)
 echo   scrapepilot.cmd new https://books.toscrape.com/
 echo.
 echo ScrapePilot uses Microsoft Edge when it is installed.

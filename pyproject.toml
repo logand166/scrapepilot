@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "scrapepilot"
 version = "0.1.0"
-description = "A friendly, smart web scraping CLI for Windows."
+description = "A friendly, smart web scraping CLI and desktop app for Windows."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 authors = [{ name = "logand166" }]
@@ -21,6 +21,7 @@ dependencies = [
     "cryptography>=42",
     "keyring>=25,<26",
     "platformdirs>=4.2,<5",
+    "PySide6-Essentials>=6.7,<7",
 ]
 
 [project.optional-dependencies]
@@ -31,6 +32,9 @@ dev = [
 
 [project.scripts]
 scrapepilot = "scrapepilot.cli:main"
+
+[project.gui-scripts]
+scrapepilot-gui = "scrapepilot.gui.app:main"
 
 [project.urls]
 Homepage = "https://github.com/logand166/scrapepilot"

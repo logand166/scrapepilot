@@ -221,6 +221,14 @@ def resolve_destination(destination, store: ConnectionStore) -> DestinationInfo:
     return DestinationInfo(engine=engine, label=label, kind=config.dialect)
 
 
+def destination_label_for(destination, store: ConnectionStore) -> str:
+    """Return a friendly destination label without opening a database connection."""
+    if destination.type == "sqlite":
+        return f"SQLite | {Path(destination.path or '').expanduser().resolve()}"
+    config = store.get(destination.name or "")
+    return f"{config.dialect.capitalize()} | {config.username}@{config.host}:{config.port}/{config.database}"
+
+
 def connection_url_for_display(config: ConnectionConfig) -> str:
     """Display helper: never includes the password."""
     user = quote_plus(config.username)

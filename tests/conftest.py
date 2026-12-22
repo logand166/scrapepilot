@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import functools
+import os
 import threading
 from collections.abc import Iterator
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
+
+# Qt tests run headless unless the caller explicitly chooses a platform.
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 FIXTURE_SITE = Path(__file__).parent / "fixtures" / "site"
 

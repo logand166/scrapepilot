@@ -44,7 +44,7 @@ def test_version_and_help() -> None:
 
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
-    for command in ("new", "run", "export", "recipes", "connections"):
+    for command in ("new", "run", "export", "recipes", "connections", "gui"):
         assert command in result.output
 
 

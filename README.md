@@ -4,9 +4,9 @@
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)
 ![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-lightgrey.svg)
 
-A friendly web-scraping CLI for Windows. Point it at a public listing page, pick the repeated items you want, preview them, and save them to SQLite, PostgreSQL, or MySQL - without writing CSS or XPath selectors by hand.
+A friendly desktop app and command-line web scraper for Windows. Point it at a public listing page, pick the repeated items you want, preview them, and save them to SQLite, PostgreSQL, or MySQL - without writing CSS or XPath selectors by hand.
 
-ScrapePilot is a working demo (version 0.1.0) built with Python 3.12, Playwright, Typer/Rich, questionary, Pydantic, and SQLAlchemy. Everything runs locally on your PC; no AI service or external account is involved.
+ScrapePilot is a working demo (version 0.1.0) built with Python 3.12, Playwright, PySide6, Typer/Rich, questionary, Pydantic, and SQLAlchemy. Everything runs locally on your PC; no AI service or external account is involved. The desktop app and the CLI share the same engine, recipes, and database connections.
 
 ## Contents
 
@@ -14,6 +14,11 @@ ScrapePilot is a working demo (version 0.1.0) built with Python 3.12, Playwright
 - [Features](#features)
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
+- [Desktop app](#desktop-app)
+  - [Getting around](#getting-around)
+  - [Creating a scrape](#creating-a-scrape)
+  - [Recipes, data, and exports](#recipes-data-and-exports)
+  - [Connections and help](#connections-and-help)
 - [Usage](#usage)
   - [The new wizard](#the-new-wizard)
   - [Running a recipe again](#running-a-recipe-again)
@@ -46,7 +51,8 @@ No selectors are written by hand. Recipes are saved automatically, so a scrape c
 
 ## Features
 
-- **Guided `new` wizard** - analyze a URL, pick a repeated item group, preview the rows, choose columns, confirm pagination, pick a destination, and run.
+- **Desktop app included** - a polished PySide6 workspace with a dark navigation sidebar and light cards: visual wizard, recipe manager with table preview and exports, connection editor, and an in-app help page. The CLI stays available alongside it.
+- **Guided wizard** - analyze a URL, pick a repeated item group, preview the rows, choose columns, confirm pagination, pick a destination, and run - from the terminal (`new`) or the desktop app.
 - **Deterministic analyzer (no AI)** - scores repeated sibling structures and ignores navigation, headers, footers, sidebars, and similar page chrome.
 - **Smart selectors** - prefers stable attributes and short class names over long class chains, so incidental classes that a site adds or removes between visits (for example Amazon's `gsx-ies-anchor`) do not break a saved recipe.
 - **Marketplace-aware extraction** - sponsored/ad cards that share the item structure but carry a marker class (for example Amazon's `AdHolder`) are left out with a `:not(...)` clause, and struck-through old prices are ranked below the current price.
@@ -92,6 +98,57 @@ scrapepilot.cmd new https://news.ycombinator.com/
 ```
 
 Add `--headed` to any `new` or `run` command to watch what the browser is doing.
+
+Prefer a window? After setup, launch the desktop app:
+
+```bat
+scrapepilot_gui.cmd
+```
+
+or `scrapepilot.cmd gui`. See [Desktop app](#desktop-app) below.
+
+## Desktop app
+
+The desktop app is a native PySide6 window (no Electron, no browser tab) that uses the same analyzer, runner, recipes, exports, and connections as the CLI. Launch it with `scrapepilot_gui.cmd`, `scrapepilot.cmd gui`, or `.venv\Scripts\scrapepilot-gui.exe`. The first launch takes a few seconds while Qt loads.
+
+![ScrapePilot desktop app - Home](docs/screenshots/home.png)
+
+| New scrape | Recipes |
+| --- | --- |
+| ![New scrape wizard](docs/screenshots/new-scrape.png) | ![Recipes manager](docs/screenshots/recipes.png) |
+
+### Getting around
+
+- **Home** - counts of saved recipes and database connections, your recent recipes with one-click **Open** buttons, a four-step quick start, and a privacy reminder.
+- **New scrape** - the three-step visual wizard for turning a public listing page into a saved recipe and a scraped table.
+- **Recipes** - search saved recipes, inspect fields, run a recipe with live progress, preview stored rows, export CSV/JSON, copy the recipe JSON, or delete the recipe file.
+- **Connections** - add, edit, test, and remove PostgreSQL/MySQL connections; passwords go to Windows Credential Manager.
+- **Help & safety** - what ScrapePilot is good for, what it deliberately does not do, tips for reliable recipes, where data lives (with an **Open data folder** button), and a link to the GitHub repository.
+
+The slim status bar at the bottom shows what is happening right now and reminds you that ScrapePilot is local-first (no accounts, no telemetry). Long operations (page analysis, scraping, exports, server tests, table previews) run on background threads, so the window stays responsive; it will not close while a task is still running.
+
+### Creating a scrape
+
+1. **Source page** - paste a public listing URL and press **Analyze page**. Tick **Show the browser window while working** if a page loads slowly or you want to watch. The detected page title and URL appear once analysis finishes.
+2. **Choose items, columns & pages** - pick the repeated item group from the detected groups table, uncheck any columns you do not need, and watch the live preview update. If a Next link was found you can follow pagination and set the maximum number of pages; otherwise only the current page is scraped.
+3. **Destination & run** - choose the local SQLite database (the default path is shown and **Browse...** picks another file) or a saved PostgreSQL/MySQL connection. Edit the table and recipe names, then press **Save recipe & start scrape**. The recipe is saved before scraping starts, the console shows per-page counts, and the summary offers **Export CSV**, **Export JSON**, and **Open recipe**. If a recipe with the same name exists, you are asked before overwriting it.
+
+### Recipes, data, and exports
+
+- The left side lists recipes with column count, page limit, and last run time; use the search box to filter.
+- The right side shows the recipe's URL, table, destination, columns, pagination, default write mode, and last run time.
+- **Run** sets max pages, write mode (upsert or append), and the optional browser window, then runs the recipe with a live console, progress indicator, and summary cards.
+- **Fields** shows every column, its type, attribute, and CSS selector.
+- **Data** lazily loads the first 100 rows from the recipe's table with a row count; **Refresh** reloads it after a run.
+- **JSON** shows the stored recipe file; **Copy JSON** puts it on the clipboard.
+- **Export CSV** / **Export JSON** open a save dialog (defaulting to `.\exports\<recipe>_<timestamp>.<format>`) and export the recipe's table without internal `_` columns.
+- **Delete** removes only the recipe file; rows already saved in the database stay.
+
+### Connections and help
+
+- **Add connection** opens a dialog with name, type (PostgreSQL or MySQL), host, port (defaults 5432/3306), database, user, password with a show/hide button, and SSL mode for PostgreSQL. Fields are validated locally, then the server is tested in the background before the connection and password are saved. **Edit** keeps the connection name fixed so existing recipes keep working.
+- The connections table shows each server, user, and whether its password is `saved`, `missing`, or `unknown` - never the password itself.
+- **Help & safety** explains the intended use (public listing pages), the deliberate limits (no login-protected pages, CAPTCHA/anti-bot bypass, infinite scroll, detail-page crawling, scheduling, or AI extraction), recipe tips, storage locations, and app version.
 
 ## Usage
 
@@ -198,6 +255,7 @@ Run all commands through `scrapepilot.cmd` on Windows (or `.venv\Scripts\scrapep
 | `scrapepilot connections list` | List saved connections and whether each password is stored (never shows passwords). |
 | `scrapepilot connections test NAME` | Open a saved connection with its stored password. |
 | `scrapepilot connections remove NAME [--yes]` | Remove a saved connection and its password. Database tables are untouched. |
+| `scrapepilot gui` | Open the desktop app. `scrapepilot_gui.cmd` is a shortcut for this. |
 | `scrapepilot version` | Print the version. |
 
 Short options: `run -p N`, `export -f csv|json`, `export -o PATH`, `recipes delete -y`, `connections add -n NAME -t TYPE -d DATABASE -u USER`, `connections remove -y`.
@@ -206,7 +264,9 @@ If you prefer not to use the wrapper, run ScrapePilot directly:
 
 ```bat
 .venv\Scripts\scrapepilot.exe --help
+.venv\Scripts\scrapepilot-gui.exe
 .venv\Scripts\python.exe -m scrapepilot --help
+.venv\Scripts\python.exe -m scrapepilot.gui
 ```
 
 ## Saving data and reruns
@@ -342,8 +402,9 @@ Tips for good results:
 
 ## Verified behavior
 
-- Automated test suite: **108 tests passing** (`pytest`), covering analyzer/extractor, robots parser, URL canonicalization, prompt parsing, recipes, storage/upsert/append/exports, connections/keyring, CLI, and browser-backed runner tests against the local fixture site.
+- Automated test suite: **118 tests passing** (`pytest`), covering analyzer/extractor, robots parser, URL canonicalization, prompt parsing, recipes, storage/upsert/append/exports, connections/keyring, CLI, browser-backed runner tests against the local fixture site, and offscreen Qt GUI tests (window navigation, wizard analysis/run flow, recipes preview/export/run/delete, connection dialog validation and edit flows, connections page, theme/icons, and GUI service helpers).
 - Linting and formatting: `ruff check src tests` and `ruff format --check src tests` pass.
+- GUI end-to-end check: the visual wizard analyzed the local fixture site through Edge, saved a recipe, scraped 6 rows into SQLite, displayed them in the Data tab, and exported them; the packaged `scrapepilot_gui.cmd` launcher was smoke-tested as well.
 - Live end-to-end checks were run against `books.toscrape.com` (multiple pages, reruns, CSV/JSON export) and the Amazon Egypt search results URL described above.
 - Not exercised live in this environment: real PostgreSQL and MySQL servers (unit tests and URL/DDL construction only).
 
@@ -353,8 +414,9 @@ Tips for good results:
 - **"Could not connect to ..."** - check the host, port, database name, user, password, and whether the server accepts connections from this PC. Trusted local servers need no `--sslmode`.
 - **"robots.txt ... does not allow"** - the site's rules forbid automated fetching of that page. Pick another public page or site.
 - **"No items matched the saved selectors"** - the site layout changed. Run `scrapepilot.cmd new <url>` to make a fresh recipe.
-- **"No repeated item groups were found on this page"** - the page is not a listing page, loads content only after interaction, or is showing a block/CAPTCHA page. Try a public listing URL or open it with `--headed` to inspect.
+- **"No repeated item groups were found on this page"** - the page is not a listing page, loads content only after interaction, or is showing a block/CAPTCHA page. Try a public listing URL or open it with `--headed` (CLI) / the browser checkbox (desktop app) to inspect.
 - **"Recipe ... already exists"** - choose another recipe name or confirm overwrite in the wizard.
+- **The desktop app does not open** - run `scrapepilot.cmd gui` in a terminal to see the error, then reinstall dependencies with `.venv\Scripts\python.exe -m pip install -e .`. `setup.cmd` installs PySide6-Essentials automatically.
 - **`scrapepilot.cmd` is not recognized** - run it from this folder or use the full path to `scrapepilot.cmd`.
 - **Strange characters in a terminal** - the CLI replaces characters the current code page cannot print; exports and databases always keep full UTF-8 text.
 - **`setup.cmd` fails** - make sure Python 3.12 is installed and the `py -3.12 --version` command works in a new terminal.
@@ -393,7 +455,15 @@ src/scrapepilot/
   storage.py        schema management, upsert/append writes, CSV/JSON export
   runner.py         pagination loop and per-page persistence
   config.py         paths, constants, logging
-tests/              pytest suite and local fixture website
+  gui/              PySide6 desktop app
+    app.py          QApplication bootstrap and entry point
+    main_window.py  sidebar shell, pages, status bar
+    pages/          Home, New scrape, Recipes, Connections, Help & safety
+    services.py     GUI backend wrapper around the engine
+    widgets.py      shared cards, banners, progress, worker thread
+    theme.py        palette and Qt style sheet
+    icons.py        inline SVG icon set
+tests/              pytest suite, local fixture website, offscreen GUI tests
 ```
 
 ## Responsible use

@@ -192,6 +192,23 @@ def export(
 
 
 @app.command()
+def gui() -> None:
+    """Open the ScrapePilot desktop app (visual wizard, recipes, connections, and data preview)."""
+    exit_code = 0
+    with error_boundary():
+        try:
+            from .gui.app import main as gui_main
+        except ImportError as exc:
+            raise InvalidInputError(
+                "The desktop app needs PySide6. Reinstall ScrapePilot with:\n"
+                "  .venv\\Scripts\\python.exe -m pip install -e ."
+            ) from exc
+        exit_code = gui_main()
+    if exit_code:
+        raise typer.Exit(code=exit_code)
+
+
+@app.command()
 def version() -> None:
     """Show the ScrapePilot version."""
     console.print(Text(f"ScrapePilot {__version__}"))
